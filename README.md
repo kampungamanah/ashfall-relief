@@ -1,6 +1,6 @@
 [![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![make.fun rank](https://make.fun/badge/best-flight-game-20261219-1200/rank/kampungamanah/ashfall-relief.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![make.fun reward](https://make.fun/badge/best-flight-game-20261219-1200/reward/kampungamanah/ashfall-relief.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/kampungamanah/ashfall-relief/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/kampungamanah/ashfall-relief/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
 # ASHFALL RELIEF: 12 sorties, 4 aircraft, 18 refits, 24 feats, 3 regions, 60 objectives — dusk volcanic rescue flying
 
