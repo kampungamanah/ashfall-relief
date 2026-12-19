@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%23ff8a2a' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>ASHFALL RELIEF — 12 sorties, 4 aircraft, 18 refits, 24 feats, 3 regions, 60 objectives</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #12102a;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #ece7da; }
+  #game { position: fixed; inset: 0; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  button { font-family: inherit; cursor: pointer; }
+  .dim { color: #a49fc0; }
+
+  /* ---------- title / hangar ---------- */
+  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 12px 12px; overflow-y: auto; background: linear-gradient(180deg, rgba(10,8,28,.55), rgba(10,8,28,.82)); }
+  .stencil-title { font-family: Impact, "Arial Black", system-ui, sans-serif; font-weight: 900;
+    letter-spacing: .14em; text-align: center; line-height: .95; margin: 4px 0 2px;
+    font-size: clamp(30px, 7.2vw, 58px); color: #ffb35c;
+    text-shadow: 0 2px 0 #7a2e08, 0 4px 0 rgba(0,0,0,.55), 3px 0 0 rgba(255,90,20,.35), -3px 0 0 rgba(90,160,255,.25); }
+  .subtitle { text-align: center; font-size: clamp(11px, 2.6vw, 14px); color: #ffe2b8; margin: 0 0 6px; font-weight: 700; letter-spacing: .06em; }
+  #careerLine { font-size: 12px; color: #cfc9e8; margin-bottom: 8px; text-align: center; }
+  .menu-card { width: min(880px, 100%); background: rgba(14,12,34,.88); border: 1.5px solid rgba(255,138,42,.55);
+    border-radius: 12px; padding: 10px 12px; }
+  .section-label { font-size: 11px; font-weight: 800; letter-spacing: .16em; color: #ffb35c; margin: 8px 0 5px; }
+  #aircraftCards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ac-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px;
+    background: #1c1938; border: 2px solid #3a3560; border-radius: 10px; color: #ece7da; }
+  .ac-card.selected { border-color: #ff8a2a; background: #2a2144; box-shadow: 0 0 0 2px rgba(255,138,42,.35); }
+  .ac-thumb { width: 100%; max-width: 190px; height: auto; }
+  .ac-name { font-weight: 800; font-size: clamp(10px, 2.4vw, 13px); text-align: center; }
+  .ac-stats { font-size: clamp(8px, 2vw, 10px); color: #a49fc0; text-align: center; }
+  #difficultyRow { display: flex; gap: 8px; }
+  .pill { flex: 1; padding: 8px 4px; border-radius: 999px; border: 2px solid #3a3560; background: #1c1938;
+    color: #ece7da; font-weight: 800; font-size: clamp(12px, 3vw, 15px); }
+  .pill.selected { border-color: #ff8a2a; background: #7a2e08; }
+  #sortieGrid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+  .sortie-btn { padding: 8px 0; border-radius: 8px; border: 2px solid #3a3560; background: #1c1938;
+    color: #ece7da; font-weight: 800; font-size: 14px; }
+  .sortie-btn.selected { border-color: #ff8a2a; background: #7a2e08; }
+  .sortie-btn.done { color: #7dff9a; }
+  #sortieDetail { font-size: clamp(11px, 2.7vw, 13px); line-height: 1.45; margin-top: 7px; min-height: 58px; }
+  .menu-actions { display: flex; gap: 8px; margin-top: 9px; }
+  #flyBtn { flex: 2; padding: 14px; font-size: clamp(18px, 4.6vw, 24px); font-weight: 900; letter-spacing: .2em;
+    background: linear-gradient(180deg, #ff9a3c, #e8641e); color: #1c0e04; border: none; border-radius: 12px;
+    box-shadow: 0 4px 0 #7a2e08; }
+  #flyBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #7a2e08; }
+  .menu-side { flex: 1; padding: 12px 6px; font-weight: 800; letter-spacing: .08em; background: #262052;
+    color: #ffe2b8; border: 2px solid #4a4380; border-radius: 12px; font-size: clamp(11px, 2.8vw, 14px); }
+
+  /* ---------- overlay panels ---------- */
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(6,5,18,.78); padding: 14px; z-index: 30; }
+  .panel { width: min(680px, 100%); max-height: 92dvh; display: flex; flex-direction: column;
+    background: #171432; border: 2px solid #ff8a2a; border-radius: 14px; padding: 14px 16px; }
+  .panel h2 { margin: 0 0 4px; letter-spacing: .12em; color: #ffb35c; font-size: 20px; }
+  .panel-scroll { overflow-y: auto; margin: 8px 0; }
+  .refit-row { display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    padding: 8px 6px; border-bottom: 1px solid #332e5c; font-size: 13px; }
+  .buy-btn { min-width: 104px; padding: 9px 8px; font-weight: 800; border-radius: 8px; border: none;
+    background: #e8641e; color: #1c0e04; }
+  .buy-btn:disabled { background: #3a3560; color: #a49fc0; }
+  .feat-row { padding: 6px 4px; font-size: 13px; border-bottom: 1px solid #2a2650; color: #8f8ab0; }
+  .feat-row.earned { color: #ece7da; }
+  .feat-badge { color: #ffd23c; }
+  .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .panel-actions button { flex: 1; min-width: 120px; padding: 12px; font-weight: 800; letter-spacing: .08em;
+    background: #262052; color: #ffe2b8; border: 2px solid #4a4380; border-radius: 10px; }
+  .panel-actions button.primary { background: linear-gradient(180deg, #ff9a3c, #e8641e); color: #1c0e04; border: none; }
+  .help-body { font-size: 13.5px; line-height: 1.55; }
+  .help-body kbd { background: #2a2650; border: 1px solid #4a4380; border-radius: 4px; padding: 0 5px; font-family: inherit; }
+
+  /* ---------- debrief ---------- */
+  #debriefBody { font-size: 13.5px; line-height: 1.5; }
+  .obj-row { padding: 4px 6px; border-bottom: 1px solid #2a2650; }
+  .obj-row.done { color: #d8f5dc; }
+  .fail-reason { color: #ff9a8a; font-weight: 700; margin-bottom: 8px; }
+  .landing-notes { margin: 8px 0; color: #ffe2b8; }
+  .dmg-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .dmg-chip { background: #22301f; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; }
+  .dmg-chip.warn { background: #4a3a10; } .dmg-chip.bad { background: #55201a; }
+  .ledger { margin: 4px 0; }
+  .feats-new { color: #ffd23c; font-weight: 800; margin-top: 8px; }
+
+  /* ---------- flight controls ---------- */
+  #flightBtns { position: fixed; right: 10px; top: 150px; display: none; gap: 8px; z-index: 20; }
+  @media (max-width: 560px) { #flightBtns { top: 196px; } }
+  #flightBtns button { padding: 10px 14px; font-weight: 800; background: rgba(20,17,44,.88); color: #ffe2b8;
+    border: 2px solid rgba(255,138,42,.7); border-radius: 10px; }
+  #touchControls { position: fixed; left: 0; right: 0; bottom: 0; height: 118px; display: none; z-index: 19;
+    background: rgba(10,9,26,.85); border-top: 2px solid rgba(255,138,42,.5); }
+  .touch-cluster { position: absolute; bottom: 8px; display: flex; gap: 6px; }
+  .touch-left { left: 8px; } .touch-right { right: 8px; }
+  .touch-mid { left: 50%; transform: translateX(-50%); }
+  .touch-btn { width: 54px; height: 54px; border-radius: 12px; border: 2px solid rgba(255,138,42,.75);
+    background: rgba(38,32,82,.92); color: #ffe2b8; font-weight: 900; font-size: 15px; touch-action: none; }
+  .touch-btn.small { width: 50px; height: 46px; font-size: 11px; }
+  .touch-btn.pressed { background: #e8641e; color: #1c0e04; }
+  .touch-stack { display: flex; flex-direction: column; gap: 6px; }
+
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+    background: rgba(14,12,34,.95); border: 1.5px solid #ff8a2a; color: #ffe2b8; padding: 10px 18px;
+    border-radius: 999px; font-weight: 700; font-size: 14px; opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s; z-index: 50; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 560px) {
+    #aircraftCards { grid-template-columns: repeat(2, 1fr); }
+    #sortieGrid { grid-template-columns: repeat(6, 1fr); }
+    .touch-btn { width: 48px; height: 48px; }
+    .touch-btn.small { width: 44px; height: 42px; font-size: 10px; }
+  }
+  /* Short phone screens: compress the hangar so title, pickers and FLY all fit without scrolling. */
+  @media (max-width: 560px) and (max-height: 760px) {
+    #menu { padding: 6px 8px 8px; }
+    .stencil-title { font-size: 25px; margin: 2px 0 0; }
+    .subtitle { font-size: 9.5px; margin-bottom: 3px; }
+    #careerLine { font-size: 10px; margin-bottom: 5px; }
+    .menu-card { padding: 7px 9px; }
+    .section-label { margin: 4px 0 3px; font-size: 10px; }
+    .ac-card { padding: 3px 2px; }
+    .ac-thumb { height: 34px; }
+    .ac-name { font-size: 10px; }
+    .ac-stats { font-size: 7.5px; }
+    .pill { padding: 5px 4px; font-size: 12px; }
+    .sortie-btn { padding: 5px 0; font-size: 12px; }
+    #sortieDetail { font-size: 10.5px; min-height: 42px; margin-top: 4px; line-height: 1.35; }
+    .menu-actions { margin-top: 6px; }
+    #flyBtn { padding: 9px; font-size: 17px; }
+    .menu-side { padding: 8px 4px; font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="ASHFALL RELIEF: dusk volcanic rescue flying. Steer with arrow keys, throttle with W and S."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<!-- Title / hangar -->
+<div id="menu">
+  <h1 class="stencil-title">ASHFALL RELIEF</h1>
+  <p class="subtitle">12 SORTIES · 4 AIRCRAFT · 18 REFITS · 24 FEATS · 3 REGIONS · 60 OBJECTIVES</p>
+  <div id="careerLine">Credits 350</div>
+  <div class="menu-card">
+    <div class="section-label">AIRCRAFT</div>
+    <div id="aircraftCards"></div>
+    <div class="section-label">DIFFICULTY</div>
+    <div id="difficultyRow"></div>
+    <div class="section-label">SORTIE</div>
+    <div id="sortieGrid"></div>
+    <div id="sortieDetail"></div>
+    <div class="menu-actions">
+      <button id="flyBtn">▶ FLY</button>
+      <button class="menu-side" id="refitsBtn">REFITS</button>
+      <button class="menu-side" id="featsBtn">FEATS</button>
+      <button class="menu-side" id="helpBtn">HOW TO FLY</button>
+      <button class="menu-side" id="menuMuteBtn">SOUND</button>
+    </div>
+  </div>
+</div>
+
+<!-- Refits -->
+<div class="overlay" id="refitsPanel">
+  <div class="panel">
+    <h2>REFITS — <span id="refitCredits">Credits: 350</span></h2>
+    <div class="dim">Earn credits on sorties, spend them here. Every refit changes how the aeroplane flies.</div>
+    <div class="panel-scroll" id="refitList"></div>
+    <div class="panel-actions"><button data-close-panel>BACK TO HANGAR</button></div>
+  </div>
+</div>
+
+<!-- Feats -->
+<div class="overlay" id="featsPanel">
+  <div class="panel">
+    <h2>FEATS</h2>
+    <div class="dim" id="featCount">0 of 24 feats earned</div>
+    <div class="panel-scroll" id="featList"></div>
+    <div class="panel-actions"><button data-close-panel>BACK TO HANGAR</button></div>
+  </div>
+</div>
+
+<!-- Help -->
+<div class="overlay" id="helpPanel">
+  <div class="panel">
+    <h2>HOW TO FLY</h2>
+    <div class="panel-scroll help-body">
+      <p><strong>Goal:</strong> fly each sortie's 5 objectives in order — ember rings, cargo drops, medevac pickups, water drops, night beacons — then land graded on centreline, sink rate and speed. Watch the PAPI lights: 2 white + 2 red is on glidepath.</p>
+      <p><kbd>↑</kbd><kbd>↓</kbd> pitch · <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> bank · <kbd>W</kbd>/<kbd>S</kbd> throttle (Shift/Ctrl trim, mouse wheel too) · hold mouse to steer</p>
+      <p><kbd>G</kbd> gear · <kbd>F</kbd> flaps (lower stall, more drag) · <kbd>B</kbd> drop cargo/water · <kbd>P</kbd> pause · <kbd>R</kbd> restart sortie · <kbd>M</kbd> mute</p>
+      <p><strong>Discipline pays:</strong> fuel burn follows the throttle; below stall speed the nose drops; ash banks chew both engines — skirt them or push through and pay; crosswind gusts shove you off the centreline. Damage is tracked in 6 parts and changes how she handles.</p>
+      <p>Pickups need under 170 ft and under 95 kt. Drops need 180–1400 ft over the glowing zone. Land with gear down, aligned, gentle sink — S grades pay best. Spend credits on 18 refits between sorties; chase 24 feats.</p>
+    </div>
+    <div class="panel-actions"><button data-close-panel>BACK TO HANGAR</button></div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="overlay" id="pauseOverlay">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <div class="dim">The archipelago waits. Ash included.</div>
+    <div class="panel-actions" style="margin-top:12px">
+      <button class="primary" id="resumeBtn">RESUME</button>
+      <button id="restartBtn">RESTART SORTIE</button>
+      <button id="pauseMuteBtn">SOUND</button>
+      <button id="pauseHangarBtn">HANGAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Debrief -->
+<div class="overlay" id="debrief">
+  <div class="panel">
+    <h2 id="debriefTitle">SORTIE COMPLETE</h2>
+    <div class="dim" id="debriefSub"></div>
+    <div class="panel-scroll" id="debriefBody"></div>
+    <div class="panel-actions">
+      <button class="primary" id="debriefNextBtn">NEXT SORTIE</button>
+      <button id="debriefAgainBtn">FLY AGAIN</button>
+      <button id="debriefHangarBtn">HANGAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- In-flight buttons -->
+<div id="flightBtns">
+  <button id="flightPauseBtn" aria-label="Pause">❚❚ PAUSE</button>
+  <button id="flightMuteBtn" aria-label="Mute">SOUND</button>
+</div>
+
+<!-- Touch controls -->
+<div id="touchControls">
+  <div class="touch-cluster touch-left">
+    <div class="touch-stack">
+      <button class="touch-btn" data-hold="up" aria-label="Pitch up">▲</button>
+      <button class="touch-btn" data-hold="down" aria-label="Pitch down">▼</button>
+    </div>
+    <div class="touch-stack">
+      <button class="touch-btn" data-hold="left" aria-label="Bank left">◀</button>
+      <button class="touch-btn" data-hold="right" aria-label="Bank right">▶</button>
+    </div>
+  </div>
+  <div class="touch-cluster touch-mid">
+    <div class="touch-stack">
+      <button class="touch-btn small" data-action="gear">GEAR</button>
+      <button class="touch-btn small" data-action="flaps">FLAP</button>
+    </div>
+    <div class="touch-stack">
+      <button class="touch-btn small" data-action="drop">DROP</button>
+      <button class="touch-btn small" data-action="pause">❚❚</button>
+    </div>
+  </div>
+  <div class="touch-cluster touch-right">
+    <div class="touch-stack">
+      <button class="touch-btn" data-hold="thrUp" aria-label="Throttle up">THR+</button>
+      <button class="touch-btn" data-hold="thrDown" aria-label="Throttle down">THR−</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
